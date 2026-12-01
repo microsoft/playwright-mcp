@@ -471,7 +471,7 @@ You can run Playwright MCP with persistent profile like a regular browser (defau
 
 **Persistent profile**
 
-All the logged in information will be stored in the persistent profile, you can delete it between sessions if you'd like to clear the offline state.
+All the logged-in information will be stored in the persistent profile; you can delete it between sessions if you'd like to clear the offline state.
 Persistent profile is located at the following locations and you can override it with the `--user-data-dir` argument.
 
 ```bash
@@ -851,7 +851,7 @@ npx @playwright/mcp@latest --config path/to/config.json
 
 ### Standalone MCP server
 
-When running headed browser on system w/o display or from worker processes of the IDEs,
+When running a headed browser on a system without a display or from worker processes of the IDEs,
 run the MCP server from environment with the DISPLAY and pass the `--port` flag to enable HTTP transport.
 
 ```bash
