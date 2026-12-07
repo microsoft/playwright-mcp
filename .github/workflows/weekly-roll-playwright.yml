@@ -1,0 +1,60 @@
+# Rolls Playwright to the latest alpha, playwright@next. Starts the Playwright bot with the task
+# below. The bot does the roll as "Rolling Playwright" in AGENTS.md says, and opens the pull
+# request as the app.
+name: "Weekly: roll Playwright PR"
+
+on:
+  # Mondays at 9:17 UTC: 2:17 at night Pacific time, 1:17 in winter. Not on the hour, when GitHub
+  # delays scheduled runs. A scheduled roll skips while a roll pull request is open.
+  schedule:
+  - cron: "17 9 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  start:
+    name: Hand the task to the bot
+    if: github.repository == 'microsoft/playwright-mcp'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    steps:
+    # A manual run rolls anyway: a maintainer asked for it. AGENTS.md gives the title of a roll.
+    - name: Look for an open roll pull request
+      id: open
+      if: github.event_name == 'schedule'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+      run: |
+        pr=$(gh pr list --state open --base main --author app/microsoft-playwright-automation --json number,title \
+          --jq '[.[] | select(.title | startswith("chore: roll Playwright to")) | .number] | first // empty')
+        if [[ -n "$pr" ]]; then
+          echo "pr=$pr" >> "$GITHUB_OUTPUT"
+          echo "Skipped: roll pull request #$pr is open." >> "$GITHUB_STEP_SUMMARY"
+        fi
+    - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      if: steps.open.outputs.pr == ''
+      id: app-token
+      with:
+        client-id: ${{ vars.PLAYWRIGHT_APP_CLIENT_ID }}
+        private-key: ${{ secrets.PLAYWRIGHT_PRIVATE_KEY }}
+        owner: microsoft
+        repositories: devops.playwright.dev
+        permission-actions: write
+    - name: Start the bot
+      if: steps.open.outputs.pr == ''
+      env:
+        GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        TASK: >-
+          Roll Playwright to the latest alpha, playwright@next, as "Rolling Playwright" in
+          AGENTS.md says. When main already pins that version, open no pull request, and say so
+          in the summary. When a test fails, find the upstream change that broke it. For an
+          intended change, update the test. For a regression, leave the test as it is, and
+          describe the regression and its upstream commit in the PR.
+      run: |
+        gh workflow run task.yml --repo microsoft/devops.playwright.dev --ref main \
+          -f repo="$GITHUB_REPOSITORY" -f task="$TASK"
+        echo "Started the roll." >> "$GITHUB_STEP_SUMMARY"

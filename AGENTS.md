@@ -90,7 +90,8 @@ The Playwright bot does the work below. It opens pull requests as the
 - `agent-triage` on an issue: finds the cause and fixes the issue if it can. A fix in `microsoft/playwright` opens as a draft PR there.
 - `agent-implement` on an issue: implements what the issue and the maintainers' comments say.
 - `agent-review` on a PR: revises the PR, as the maintainers' review comments say.
-- [agent-roll.yml](.github/workflows/agent-roll.yml) and [agent-release.yml](.github/workflows/agent-release.yml), from the Actions tab: they hand a task to the bot. Roll Playwright to `playwright@next`, as "Rolling Playwright" says. Or open the `chore: mark v<version>` PR with the release notes as its description, as the release skill says. Copy the notes into the release draft.
+- [weekly-roll-playwright.yml](.github/workflows/weekly-roll-playwright.yml), every Monday at night and from the Actions tab: hands a task to the bot. Roll Playwright to `playwright@next`, as "Rolling Playwright" says. A scheduled run skips while a roll PR of the bot is open.
+- [agent-release.yml](.github/workflows/agent-release.yml), from the Actions tab: hands a task to the bot. Open the `chore: mark v<version>` PR with the release notes as its description, as the release skill says. Copy the notes into the release draft.
 - [agent-task.yml](.github/workflows/agent-task.yml), from the Actions tab: hands the bot the task that you type, with the skills of this repo.
 
 Apply a label again to start another run.
