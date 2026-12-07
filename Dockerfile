@@ -15,7 +15,7 @@ ARG PLAYWRIGHT_BROWSERS_PATH
 ENV PLAYWRIGHT_BROWSERS_PATH=${PLAYWRIGHT_BROWSERS_PATH}
 ARG UBUNTU_MIRROR_PREFIX
 # Exact Node.js version. roll.js updates it to the latest release of the same major version.
-ARG NODE_VERSION=26.13.1
+ARG NODE_VERSION=26.14.0
 ARG DEBIAN_FRONTEND=noninteractive
 # npm turns on the Node.js compile cache, which writes to /tmp. Turn it off during the build.
 ARG NODE_DISABLE_COMPILE_CACHE=1
