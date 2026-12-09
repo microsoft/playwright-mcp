@@ -126,6 +126,12 @@ export type Config = {
   sessionName?: string;
 
   /**
+   * Only with the extension and a token: resume the only free gray tab group whose title
+   * matches the explicit session name. Otherwise, start with a blank tab. Defaults to false.
+   */
+  resumeSession?: boolean;
+
+  /**
    * Color of the session: blue, red, yellow, green, pink, purple, cyan or orange. With the extension,
    * it is the color of the tab group for controlled tabs, which defaults to the first color that no other client uses.
    */
@@ -136,6 +142,12 @@ export type Config = {
    * Defaults to false.
    */
   background?: boolean;
+
+  /**
+   * Only with the extension: close the tabs of the session when the client disconnects.
+   * This includes the tabs that the user picked for the session. Defaults to false.
+   */
+  closeTabsOnDisconnect?: boolean;
 
   server?: {
     /**
