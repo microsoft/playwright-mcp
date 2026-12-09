@@ -22,6 +22,8 @@ trap "cd $(pwd -P)" EXIT
 # The Dockerfile lives at the repository root, which is also the build context.
 cd "$(dirname "$0")/../.."
 
+NODE_VERSION=$(cat NODE_VERSION)
+
 PLATFORM=""
 if [[ "$1" == "--arm64" ]]; then
   PLATFORM="linux/arm64";
@@ -56,6 +58,7 @@ for ((attempt = 1; attempt <= MAX_ATTEMPTS; attempt++)); do
   if docker build --platform "${PLATFORM}" \
       --build-arg ACR_CACHE_PREFIX="${ACR_CACHE_PREFIX:-}" \
       --build-arg UBUNTU_MIRROR_PREFIX="${UBUNTU_MIRROR_PREFIX:-}" \
+      --build-arg NODE_VERSION="${NODE_VERSION}" \
       "${SECRET_ARGS[@]}" \
       -t "$2" -f Dockerfile .; then
     exit 0

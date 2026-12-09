@@ -3,6 +3,8 @@ ARG PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 ARG ACR_CACHE_PREFIX
 # Prefix of the Ubuntu archive hosts used by apt, e.g. 'azure.' in the publish pipeline.
 ARG UBUNTU_MIRROR_PREFIX
+# Exact Node.js version to install. Required: utils/docker/build.sh passes the NODE_VERSION file.
+ARG NODE_VERSION
 
 # ------------------------------
 # Base
@@ -14,6 +16,7 @@ FROM ${ACR_CACHE_PREFIX}ubuntu:noble AS base
 ARG PLAYWRIGHT_BROWSERS_PATH
 ENV PLAYWRIGHT_BROWSERS_PATH=${PLAYWRIGHT_BROWSERS_PATH}
 ARG UBUNTU_MIRROR_PREFIX
+ARG NODE_VERSION
 ARG DEBIAN_FRONTEND=noninteractive
 # npm turns on the Node.js compile cache, which writes to /tmp. Turn it off during the build.
 ARG NODE_DISABLE_COMPILE_CACHE=1
@@ -24,18 +27,16 @@ WORKDIR /app
 RUN --mount=type=cache,target=/root/.npm,sharing=locked,id=npm-cache \
     --mount=type=bind,source=package.json,target=package.json \
     --mount=type=bind,source=package-lock.json,target=package-lock.json \
-    --mount=type=bind,source=NODE_VERSION,target=NODE_VERSION \
     --mount=type=secret,id=npmrc,target=/root/.npmrc,required=false \
+  test -n "${NODE_VERSION}" || { echo "ERROR: pass --build-arg NODE_VERSION=\$(cat NODE_VERSION), or use utils/docker/build.sh" >&2; exit 1; } && \
   # apt is pointed at the mirror only for the duration of the install, so the published
   # image keeps the default archive hosts.
   sed -i "s|http://archive.ubuntu.com|http://${UBUNTU_MIRROR_PREFIX}archive.ubuntu.com|g; s|http://ports.ubuntu.com|http://${UBUNTU_MIRROR_PREFIX}ports.ubuntu.com|g" /etc/apt/sources.list.d/ubuntu.sources && \
   # Pick up security fixes that the base image does not have yet.
   apt-get update && \
   apt-get upgrade -y && \
-  # Install the exact Node.js version of the NODE_VERSION file from nodejs.org. roll.js updates
-  # the file to the latest release of the same major version.
+  # Install the exact Node.js version of the NODE_VERSION build argument from nodejs.org.
   apt-get install -y --no-install-recommends curl ca-certificates && \
-  NODE_VERSION="$(cat NODE_VERSION)" && \
   NODE_ARCHIVE="node-v${NODE_VERSION}-linux-$(dpkg --print-architecture | sed 's/amd64/x64/').tar.gz" && \
   curl -fsSL -o "/tmp/${NODE_ARCHIVE}" "https://nodejs.org/dist/v${NODE_VERSION}/${NODE_ARCHIVE}" && \
   curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/SHASUMS256.txt" | grep " ${NODE_ARCHIVE}\$" | (cd /tmp && sha256sum -c -) && \
