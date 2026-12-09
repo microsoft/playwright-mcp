@@ -14,6 +14,9 @@ FROM ${ACR_CACHE_PREFIX}ubuntu:noble AS base
 ARG PLAYWRIGHT_BROWSERS_PATH
 ENV PLAYWRIGHT_BROWSERS_PATH=${PLAYWRIGHT_BROWSERS_PATH}
 ARG UBUNTU_MIRROR_PREFIX
+# Exact Node.js version, from the NODE_VERSION file: --build-arg NODE_VERSION="$(cat NODE_VERSION)".
+# roll.js updates the file to the latest release of the same major version.
+ARG NODE_VERSION
 ARG DEBIAN_FRONTEND=noninteractive
 # npm turns on the Node.js compile cache, which writes to /tmp. Turn it off during the build.
 ARG NODE_DISABLE_COMPILE_CACHE=1
@@ -24,7 +27,6 @@ WORKDIR /app
 RUN --mount=type=cache,target=/root/.npm,sharing=locked,id=npm-cache \
     --mount=type=bind,source=package.json,target=package.json \
     --mount=type=bind,source=package-lock.json,target=package-lock.json \
-    --mount=type=bind,source=NODE_VERSION,target=NODE_VERSION \
     --mount=type=secret,id=npmrc,target=/root/.npmrc,required=false \
   # apt is pointed at the mirror only for the duration of the install, so the published
   # image keeps the default archive hosts.
@@ -32,10 +34,8 @@ RUN --mount=type=cache,target=/root/.npm,sharing=locked,id=npm-cache \
   # Pick up security fixes that the base image does not have yet.
   apt-get update && \
   apt-get upgrade -y && \
-  # Install the exact Node.js version from nodejs.org. The NODE_VERSION file holds the version,
-  # and roll.js updates it to the latest release of the same major version.
+  # Install the exact Node.js version from nodejs.org.
   apt-get install -y --no-install-recommends curl ca-certificates && \
-  NODE_VERSION="$(cat NODE_VERSION)" && \
   NODE_ARCHIVE="node-v${NODE_VERSION}-linux-$(dpkg --print-architecture | sed 's/amd64/x64/').tar.gz" && \
   curl -fsSL -o "/tmp/${NODE_ARCHIVE}" "https://nodejs.org/dist/v${NODE_VERSION}/${NODE_ARCHIVE}" && \
   curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/SHASUMS256.txt" | grep " ${NODE_ARCHIVE}\$" | (cd /tmp && sha256sum -c -) && \
