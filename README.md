@@ -409,13 +409,15 @@ Playwright MCP server supports following arguments. They can be provided in the 
 | --allowed-hosts <hosts...> | comma-separated list of hosts this server is allowed to serve from. Defaults to localhost, loopback IPs and the host passed via --host; other hosts must be listed explicitly. Pass '*' to disable the host check.<br>*env* `PLAYWRIGHT_MCP_ALLOWED_HOSTS` |
 | --allowed-origins <origins> | semicolon-separated list of TRUSTED origins to allow the browser to request. Default is to allow all. Important: *does not* serve as a security boundary and *does not* affect redirects.<br>*env* `PLAYWRIGHT_MCP_ALLOWED_ORIGINS` |
 | --allow-unrestricted-file-access | allow access to files outside of the workspace roots. Also allows unrestricted access to file:// URLs. By default access to file system is restricted to workspace root directories (or cwd if no roots are configured) only, and navigation to file:// URLs is blocked.<br>*env* `PLAYWRIGHT_MCP_ALLOW_UNRESTRICTED_FILE_ACCESS` |
+| --bind [name] | bind the browser, so that the Playwright dashboard and other Playwright clients can connect to it. The optional name is the name of the browser for these clients, it defaults to the name of the MCP client.<br>*env* `PLAYWRIGHT_MCP_BIND` |
 | --blocked-origins <origins> | semicolon-separated list of origins to block the browser from requesting. Blocklist is evaluated before allowlist. If used without the allowlist, requests not matching the blocklist are still allowed. Important: *does not* serve as a security boundary and *does not* affect redirects.<br>*env* `PLAYWRIGHT_MCP_BLOCKED_ORIGINS` |
 | --block-service-workers | block service workers<br>*env* `PLAYWRIGHT_MCP_BLOCK_SERVICE_WORKERS` |
 | --browser <browser> | browser or chrome channel to use, possible values: chrome, firefox, webkit, msedge.<br>*env* `PLAYWRIGHT_MCP_BROWSER` |
 | --caps <caps> | comma-separated list of additional capabilities to enable, possible values: vision, pdf, devtools.<br>*env* `PLAYWRIGHT_MCP_CAPS` |
-| --cdp-endpoint <endpoint> | CDP endpoint to connect to.<br>*env* `PLAYWRIGHT_MCP_CDP_ENDPOINT` |
+| --cdp-endpoint <endpoint> | CDP endpoint to connect to. Also a URL such as remote-debugging://chrome, or extension://chrome/Default to connect to a browser profile with the Playwright Extension.<br>*env* `PLAYWRIGHT_MCP_CDP_ENDPOINT` |
 | --cdp-header <headers...> | CDP headers to send with the connect request, multiple can be specified.<br>*env* `PLAYWRIGHT_MCP_CDP_HEADERS` |
 | --cdp-timeout <timeout> | timeout in milliseconds for connecting to CDP endpoint, defaults to 30000ms<br>*env* `PLAYWRIGHT_MCP_CDP_TIMEOUT` |
+| --close-tabs-on-disconnect | only with --extension: close the tabs of the session when the client disconnects, also the tabs that the user picked for it.<br>*env* `PLAYWRIGHT_MCP_CLOSE_TABS_ON_DISCONNECT` |
 | --codegen <lang> | specify the language to use for code generation, possible values: "typescript", "python", "java", "csharp", "none". Default is "typescript".<br>*env* `PLAYWRIGHT_MCP_CODEGEN` |
 | --config <path> | path to the configuration file.<br>*env* `PLAYWRIGHT_MCP_CONFIG` |
 | --console-level <level> | level of console messages to return: "error", "warning", "info", "debug". Each level includes the messages of more severe levels.<br>*env* `PLAYWRIGHT_MCP_CONSOLE_LEVEL` |
@@ -439,12 +441,13 @@ Playwright MCP server supports following arguments. They can be provided in the 
 | --background | do not activate controlled tabs or focus the browser window when using --extension.<br>*env* `PLAYWRIGHT_MCP_BACKGROUND` |
 | --no-tab-group | do not group controlled tabs when using --extension.<br>*env* `PLAYWRIGHT_MCP_NO_TAB_GROUP` |
 | --session-name <name> | name of the session. With --extension, it is the title of the tab group for controlled tabs.<br>*env* `PLAYWRIGHT_MCP_SESSION_NAME` |
+| --resume-session | only with --extension and a token: resume the only free gray tab group with the title given by --session-name, otherwise start with a blank tab.<br>*env* `PLAYWRIGHT_MCP_RESUME_SESSION` |
 | --session-color <color> | color of the session: blue, red, yellow, green, pink, purple, cyan or orange. With --extension, it is the color of the tab group for controlled tabs.<br>*env* `PLAYWRIGHT_MCP_SESSION_COLOR` |
 | --no-webmcp | do not collect or expose the tools that a page registers through the WebMCP API.<br>*env* `PLAYWRIGHT_MCP_WEBMCP=false` |
 | --output-dir <path> | path to the directory for automatically named output files, for example a screenshot taken without an explicit file name. Files with an explicit name are resolved against the workspace root instead and are not affected by this option.<br>*env* `PLAYWRIGHT_MCP_OUTPUT_DIR` |
 | --output-max-size <bytes> | Threshold for evicting old output files, in bytes.<br>*env* `PLAYWRIGHT_MCP_OUTPUT_MAX_SIZE` |
 | --port <port> | port to listen on for SSE transport.<br>*env* `PLAYWRIGHT_MCP_PORT` |
-| --profile-dir-name <name> | name of the profile directory in the user data dir to connect to with --extension, for example "Profile 1". Defaults to the last used profile that has the extension installed.<br>*env* `PLAYWRIGHT_MCP_PROFILE_DIR_NAME` |
+| --profile-dir-name <name> | name of the profile directory in the user data dir to connect to with --extension, for example "Profile 1". Defaults to "Default".<br>*env* `PLAYWRIGHT_MCP_PROFILE_DIR_NAME` |
 | --proxy-bypass <bypass> | comma-separated domains to bypass proxy, for example ".com,chromium.org,.domain.com"<br>*env* `PLAYWRIGHT_MCP_PROXY_BYPASS` |
 | --proxy-server <proxy> | specify proxy server, for example "http://myproxy:3128", "http://user:password@myproxy:3128" or "socks5://myproxy:8080"<br>*env* `PLAYWRIGHT_MCP_PROXY_SERVER` |
 | --redact-url-params <names> | comma-separated list of URL query and fragment parameter names, for example "access_token,code", whose values are replaced with <redacted> in the tool responses.<br>*env* `PLAYWRIGHT_MCP_REDACT_URL_PARAMS` |
@@ -635,6 +638,13 @@ npx @playwright/mcp@latest --config path/to/config.json
      * Relative paths are resolved against the config file's directory.
      */
     initScript?: string[];
+
+    /**
+     * Bind the browser, so that the Playwright dashboard and other Playwright clients,
+     * for example `playwright-cli attach`, can connect to it. Pass a string to bind the browser
+     * under that name, `true` uses the name of the MCP client. Defaults to false.
+     */
+    bind?: boolean | string;
   },
 
   /**
@@ -656,6 +666,12 @@ npx @playwright/mcp@latest --config path/to/config.json
   sessionName?: string;
 
   /**
+   * Only with the extension and a token: resume the only free gray tab group whose title
+   * matches the explicit session name. Otherwise, start with a blank tab. Defaults to false.
+   */
+  resumeSession?: boolean;
+
+  /**
    * Color of the session: blue, red, yellow, green, pink, purple, cyan or orange. With the extension,
    * it is the color of the tab group for controlled tabs, which defaults to the first color that no other client uses.
    */
@@ -666,6 +682,12 @@ npx @playwright/mcp@latest --config path/to/config.json
    * Defaults to false.
    */
   background?: boolean;
+
+  /**
+   * Only with the extension: close the tabs of the session when the client disconnects.
+   * This includes the tabs that the user picked for the session. Defaults to false.
+   */
+  closeTabsOnDisconnect?: boolean;
 
   server?: {
     /**
@@ -964,7 +986,7 @@ http.createServer(async (req, res) => {
 
 - **browser_console_messages**
   - Title: Get console messages
-  - Description: Returns all console messages
+  - Description: Returns all console messages of the page and of its service workers
   - Parameters:
     - `level` (string): Level of the console messages to return. Each level includes the messages of more severe levels. Defaults to "info".
     - `all` (boolean, optional): Return all console messages since the beginning of the session, not just since the last navigation. Defaults to false.
@@ -1018,6 +1040,7 @@ http.createServer(async (req, res) => {
     - `target` (string, optional): Exact target element reference from the page snapshot, or a unique element selector
     - `function` (string): () => { /* code */ } or (element) => { /* code */ } when element is provided
     - `filename` (string, optional): File name to save the result to. Relative file names are resolved against the workspace root. If not provided, result is returned as text.
+    - `format` (string, optional): Result format: "json" uses JSON.stringify, "string" uses String, and "default" (the default) uses JSON for JSON-compatible values and JavaScript inspection otherwise. Applies to both inline and file results, regardless of filename extension.
   - Read-only: **false**
 
 <!-- NOTE: This has been generated via update-readme.js -->
@@ -1102,7 +1125,7 @@ http.createServer(async (req, res) => {
 
 - **browser_network_requests**
   - Title: List network requests
-  - Description: Returns a numbered list of network requests since loading the page. Use browser_network_request with the number to get full details.
+  - Description: Returns a numbered list of network requests of the page and of its service workers since loading the page. Use browser_network_request with the number to get full details.
   - Parameters:
     - `static` (boolean): Whether to include successful static resources like images, fonts, scripts, etc. Defaults to false.
     - `filter` (string, optional): Only return requests whose URL matches this regexp (e.g. "/api/.*user").
@@ -1174,6 +1197,7 @@ http.createServer(async (req, res) => {
     - `filename` (string, optional): File name to save the screenshot to. Relative file names are resolved against the workspace root. If not specified, the screenshot is saved into the output directory as `page-{timestamp}.{png|jpeg|webp}`.
     - `fullPage` (boolean, optional): When true, takes a screenshot of the full scrollable page, instead of the currently visible viewport. Cannot be used with element screenshots.
     - `scale` (string): Image resolution scale. "css" produces a screenshot sized in CSS pixels (smaller, consistent across devices). "device" produces a high-resolution screenshot using device pixels (larger, accounts for the device pixel ratio). Default is css.
+    - `omitBackground` (boolean, optional): When true, hides the default white background, so that png and webp screenshots can be transparent. Does not remove CSS backgrounds. Not applicable to jpeg. Not supported in Firefox.
   - Read-only: **true**
 
 <!-- NOTE: This has been generated via update-readme.js -->
@@ -1253,14 +1277,19 @@ http.createServer(async (req, res) => {
 
 - **browser_route**
   - Title: Mock network requests
-  - Description: Set up a route to mock network requests matching a URL pattern
+  - Description: Set up a route to mock, abort or modify network requests matching a URL pattern
   - Parameters:
     - `pattern` (string): URL pattern to match (e.g., "**/api/users", "**/*.{png,jpg}")
+    - `resourceType` (string, optional): Only handle requests of this resource type
+    - `abort` (string, optional): Abort matching requests with this error code, "failed" is the generic one
     - `status` (number, optional): HTTP status code to return (default: 200)
     - `body` (string, optional): Response body (text or JSON string)
+    - `bodyFile` (string, optional): Path to a file with the response body, read again for each request. Content-Type follows the file extension. Relative file names are resolved against the workspace root.
     - `contentType` (string, optional): Content-Type header (e.g., "application/json", "text/html")
-    - `headers` (array, optional): Headers to add in "Name: Value" format
+    - `headers` (array, optional): Headers to add in "Name: Value" format: to the response when it is mocked, to the request otherwise
     - `removeHeaders` (string, optional): Comma-separated list of header names to remove from request
+    - `allowOrigin` (string, optional): Access-Control-Allow-Origin header to set on the response, "*" or an origin like "https://example.com". Applies to mocked, upstream and real responses.
+    - `upstream` (string, optional): Absolute http(s) URL to fetch the response from, in place of the requested URL
   - Read-only: **false**
 
 <!-- NOTE: This has been generated via update-readme.js -->
@@ -1511,7 +1540,7 @@ http.createServer(async (req, res) => {
   - Title: Start video
   - Description: Start video recording
   - Parameters:
-    - `filename` (string, optional): File name to save the video to. Relative file names are resolved against the workspace root. If not specified, the video is saved into the output directory as `video-{timestamp}.webm`.
+    - `filename` (string, optional): File name to save the video to. Relative file names are resolved against the workspace root. The extension selects the format: `.webm` records VP9 video, `.mp4` records AV1 video and works in Chromium only. If not specified, the video is saved into the output directory as `video-{timestamp}.mp4` in Chromium, and as `video-{timestamp}.webm` in other browsers and in the extension mode.
     - `size` (object, optional): Video size
     - `fps` (number, optional): Video frame rate in frames per second, defaults to 25
     - `cursor` (boolean, optional): Render an animated mouse cursor that travels to each action point. Paces actions by 800ms so that the cursor has time to travel.
