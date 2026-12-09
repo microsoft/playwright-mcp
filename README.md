@@ -906,7 +906,7 @@ The server will listen on host port **8931** and can be reached by any MCP clien
 You can build the Docker image yourself.
 
 ```
-docker build -t mcr.microsoft.com/playwright/mcp .
+docker build --build-arg NODE_VERSION=$(cat NODE_VERSION) -t mcr.microsoft.com/playwright/mcp .
 ```
 </details>
 
