@@ -36,12 +36,12 @@
     }
   },
   "dependencies": {
-    "playwright": "1.66.0-alpha-2026-12-10",
-    "playwright-core": "1.66.0-alpha-2026-12-10"
+    "playwright": "1.67.0-alpha-2026-12-14",
+    "playwright-core": "1.67.0-alpha-2026-12-14"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.25.2",
-    "@playwright/test": "1.66.0-alpha-2026-12-10",
+    "@playwright/test": "1.67.0-alpha-2026-12-14",
     "@types/node": "^24.3.0"
   },
   "bin": {
