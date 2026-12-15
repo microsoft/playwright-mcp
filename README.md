@@ -479,14 +479,16 @@ Persistent profile is located at the following locations and you can override it
 
 ```bash
 # Windows
-%USERPROFILE%\AppData\Local\ms-playwright\mcp-{channel}-{workspace-hash}
+%LOCALAPPDATA%\ms-playwright-mcp\mcp-{channel}-{workspace-hash}
 
 # macOS
-- ~/Library/Caches/ms-playwright/mcp-{channel}-{workspace-hash}
+- ~/Library/Caches/ms-playwright-mcp/mcp-{channel}-{workspace-hash}
 
 # Linux
-- ~/.cache/ms-playwright/mcp-{channel}-{workspace-hash}
+- ~/.cache/ms-playwright-mcp/mcp-{channel}-{workspace-hash}
 ```
+
+On Windows, `%USERPROFILE%\AppData\Local` is used when `LOCALAPPDATA` is empty or not set. On Linux, `$XDG_CACHE_HOME` is used instead of `~/.cache` when it is set and not empty.
 
 `{workspace-hash}` is derived from the MCP client's workspace root, so different projects get separate profiles automatically.
 
