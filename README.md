@@ -1127,11 +1127,11 @@ http.createServer(async (req, res) => {
 
 - **browser_network_requests**
   - Title: List network requests
-  - Description: Returns a numbered list of network requests of the page and of its service workers since loading the page. Use browser_network_request with the number to get full details.
+  - Description: Returns a numbered list of up to 1000 most recent network requests of the page and of its service workers since loading the page. Use browser_network_request with the number to get full details.
   - Parameters:
     - `static` (boolean): Whether to include successful static resources like images, fonts, scripts, etc. Defaults to false.
     - `filter` (string, optional): Only return requests whose URL matches this regexp (e.g. "/api/.*user").
-    - `all` (boolean, optional): Return all network requests since the beginning of the session, not just since the last navigation. Defaults to false.
+    - `all` (boolean, optional): Include retained network requests from earlier navigations, not just since the last navigation. Defaults to false.
     - `filename` (string, optional): File name to save the network requests to. Relative file names are resolved against the workspace root. If not provided, requests are returned as text.
   - Read-only: **true**
 
