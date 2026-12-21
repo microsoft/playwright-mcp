@@ -498,9 +498,9 @@ On Windows, `%USERPROFILE%\AppData\Local` is used when `LOCALAPPDATA` is empty o
 **Isolated**
 
 In the isolated mode, each session is started in the isolated profile. Every time you ask MCP to close the browser,
-the session is closed and all the storage state for this session is lost. You can provide initial storage state
-to the browser via the config's `contextOptions` or via the `--storage-state` argument. Learn more about the storage
-state [here](https://playwright.dev/docs/auth).
+the session is closed and all the storage state for this session is lost. To load an initial
+[storage state](https://playwright.dev/docs/auth), set `browser.contextOptions.storageState` in the
+configuration file to the path of the state file or pass the path via `--storage-state`.
 
 ```js
 {
