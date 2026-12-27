@@ -896,7 +896,7 @@ And then in MCP client config, set the `url` to the HTTP endpoint:
 
 ## Security
 
-Playwright MCP is **not** a security boundary. See [MCP Security Best Practices](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices) for guidance on securing your deployment.
+Playwright MCP is **not** a security boundary. See [MCP Security Best Practices](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices) for guidance on securing your deployment, and [SECURITY_MODEL.md](SECURITY_MODEL.md) for what Playwright MCP protects and what it trusts.
 
 <details>
 <summary><b>Docker</b></summary>
