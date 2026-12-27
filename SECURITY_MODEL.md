@@ -6,12 +6,12 @@ Playwright MCP is built on Playwright and follows the [security model of Playwri
 
 **Playwright MCP is not a security boundary.** Rely on the permissions of your MCP client: it must ask you before it runs a tool. See [MCP Security Best Practices](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices).
 
-## What Playwright MCP protects
+## What we treat as a vulnerability
 
-We treat these as vulnerabilities:
+Only these cases:
 
-- **The server against web pages.** A cross-site web page in your browser cannot connect to the HTTP transport of the server or to the relay of the Playwright Extension.
-- Everything in [What Playwright protects](https://github.com/microsoft/playwright/blob/main/SECURITY_MODEL.md#what-playwright-protects).
+- **A web page connects to the server.** A cross-site web page in your browser connects to the HTTP transport of the server or to the relay of the Playwright Extension.
+- The cases in [What we treat as a vulnerability](https://github.com/microsoft/playwright/blob/main/SECURITY_MODEL.md#what-we-treat-as-a-vulnerability) of Playwright.
 
 ## What Playwright MCP trusts
 
@@ -55,8 +55,8 @@ The Docker image runs Chromium without its sandbox, so that it runs with the def
 
 ### Local processes and other users of the machine
 
-As in Playwright, there is no defense against other processes on the same machine, under any account. The Playwright Extension and its relay protect against web pages, not against local processes.
+As in Playwright, there is no defense against other processes on the same machine, under any account. The Playwright Extension and its relay keep out cross-site web pages, not local processes.
 
 ## Before you report
 
-Show how an attacker gets the result without control of the MCP client, without a change to your configuration, without access to the port of the server, and without a process on your machine. A web page that only puts text in front of the model does not count. Name the line in [What Playwright MCP protects](#what-playwright-mcp-protects) that the attack crosses.
+Show how an attacker gets the result without control of the MCP client, without a change to your configuration, without access to the port of the server, and without a process on your machine. A web page that only puts text in front of the model does not count. Name the case in [What we treat as a vulnerability](#what-we-treat-as-a-vulnerability).
