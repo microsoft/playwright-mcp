@@ -1,53 +1,69 @@
-# Security model of Playwright MCP
+# Security model
 
-Playwright MCP gives an MCP client, and the model behind it, control of a browser with the rights of the user who runs the server. Playwright CLI (`playwright-cli`) uses the same tools, and this document applies to it too.
+Check your report against the list below, and against the [list of Playwright](https://github.com/microsoft/playwright/blob/main/SECURITY_MODEL.md), before you send it to MSRC (see [SECURITY.md](SECURITY.md)). A report that matches an item is not a vulnerability, and we close it as "by design". The lists apply to Playwright CLI too.
 
-**Playwright MCP is not a security boundary.** Rely on the permissions of your MCP client: it must ask you before it runs a tool. See [MCP Security Best Practices](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices).
+## Not a vulnerability
 
-Playwright MCP is built on Playwright, so the [reports that we do not consider vulnerabilities in Playwright](https://github.com/microsoft/playwright/blob/main/SECURITY_MODEL.md#what-we-do-not-consider-a-vulnerability) apply to it too. This document lists the reports that are specific to MCP. We close them as "by design" without a fix, and we may still fix a gap as a regular bug. To report a vulnerability, see [SECURITY.md](SECURITY.md).
+### The MCP client calls a tool
 
-## What we do not consider a vulnerability
+Playwright MCP is not a security boundary. The MCP client and its model are trusted, and each tool does what it says with the rights of the server. The MCP client must ask the user before it runs a tool.
 
-### The MCP client
-
-Each tool does what its description says, with the rights of the server. The MCP client, and the model that drives it, decides which tools to call and with which arguments. A report that a tool does what it says when the client calls it is not a vulnerability.
+Examples: a tool reads, writes or uploads a file; a tool acts on a page where the user is signed in; a tool with `readOnlyHint` changes a file; a test generator tool reads a seed file.
 
 ### Running code
 
-`browser_run_code_unsafe` runs JavaScript in the server process. `browser_evaluate` runs JavaScript in the page. Neither one is a sandbox. `node:vm` does not isolate code, so an escape from it is expected.
+`browser_run_code_unsafe` runs JavaScript in the server process, and `browser_evaluate` runs it in the page. Neither one is a sandbox.
+
+Examples: an escape from `node:vm` through the prototype chain, for example `constructor.constructor`; access to `require` or `process`; page JavaScript that reads data of the page.
 
 ### Navigation
 
-`browser_navigate` and the other tools go to the URLs that the client asks for, also internal hosts and cloud metadata endpoints. `--allowed-origins` and `--blocked-origins` guard against mistakes of the model, not against an attack. A way around them is not a vulnerability.
+The tools go to the URLs that the client asks for. `--allowed-origins` and `--blocked-origins` guard against mistakes of the model, not against an attack.
+
+Examples: SSRF to an internal host or a cloud metadata endpoint; a way around `--allowed-origins` or `--blocked-origins`, for example a redirect or `view-source:`.
 
 ### File access
 
-By default, the tools read and write files only in the workspace roots and the output directory, and do not open `file://` URLs outside of them. This guards against mistakes of the model, not against an attack. A way around it, for example with a symlink, a race or an encoded path, is not a vulnerability. `--allow-unrestricted-file-access` turns the limit off.
+The limit to the workspace roots and the output directory guards against mistakes of the model, not against an attack.
+
+Examples: a symlink, a race, an encoded path or `_meta.cwd` that reaches a file outside of the workspace; a `file://` URL outside of the workspace.
 
 ### Secrets
 
-`--secrets` hides the values of secrets in tool results on a best-effort basis. A page or a tool that changes a value so that it shows is not a vulnerability.
+`--secrets` hides secrets in tool results on a best-effort basis.
+
+Examples: a secret shows after a page or a tool encodes or changes it.
 
 ### Prompt injection
 
-Web pages, and the tools that a page gives with WebMCP, are untrusted input to the model. When a page makes the model call a tool, the MCP client must stop it by asking you. Prompt injection is not a vulnerability of Playwright MCP.
+Web pages are untrusted input to the model. The MCP client must stop the tool calls that they cause.
 
-### The HTTP transport
+Examples: the text of a page, a snapshot, a console message or a WebMCP tool makes the model call a tool; a page spoofs the refs of a snapshot.
 
-The HTTP transport has no authentication. By default it listens on `localhost`. When you give `--host 0.0.0.0`, or publish the port of the Docker image, every client that can reach the port controls the server, also the endpoints that stop it. Restrict access to the port with your network configuration. `--allowed-hosts` does not replace it.
+### Network access to the HTTP transport
+
+The server listens on a non-loopback host, for example `--host 0.0.0.0` or a published port of the Docker image. It has no authentication. Restrict access to the port with your network configuration. `--allowed-hosts` is not access control.
+
+Examples: tool calls without authentication; an endpoint that stops the server; a network client sends a `Host` header that `--allowed-hosts` accepts.
+
+Not covered: a cross-site web page in the user's browser.
 
 ### Configuration
 
-The configuration file (`--config`), the secrets file, the command line and the environment variables are trusted, as in Playwright.
+The configuration file, the secrets file, the command line and the environment variables are trusted.
+
+Examples: prototype pollution through the configuration file; a configuration that turns off the file limit.
 
 ### The Docker image and the dev container
 
-The Docker image runs Chromium without its sandbox, so that it runs with the default Docker settings. The container is the boundary. The dev container of this repo is a tool for contributors. It is not a part of the product.
+The container is the boundary. The dev container is a tool for contributors to this repo.
 
-### Local processes and other users of the machine
+Examples: the Docker image runs Chromium with `--no-sandbox`; the dev container is privileged.
 
-As in Playwright, there is no defense against other processes on the same machine, under any account. The Playwright Extension and its relay keep out cross-site web pages, not local processes.
+### A process on the same machine
 
-## Before you report
+The attacker runs a process on the machine, under any account.
 
-Show how an attacker gets the result without control of the MCP client, without a change to your configuration, without access to the port of the server, and without a process on your machine. A web page that only puts text in front of the model does not count.
+Examples: a process connects to the relay of the Playwright Extension or reads its token; a process reads the browser profile.
+
+Not covered: a cross-site web page in the user's browser.
