@@ -2,20 +2,11 @@
 
 Playwright MCP gives an MCP client, and the model behind it, control of a browser with the rights of the user who runs the server. Playwright CLI (`playwright-cli`) uses the same tools, and this document applies to it too.
 
-Playwright MCP is built on Playwright and follows the [security model of Playwright](https://github.com/microsoft/playwright/blob/main/SECURITY_MODEL.md). This document adds what is specific to MCP, and lists the reports that we close as "by design" without a fix. To report a vulnerability, see [SECURITY.md](SECURITY.md).
-
 **Playwright MCP is not a security boundary.** Rely on the permissions of your MCP client: it must ask you before it runs a tool. See [MCP Security Best Practices](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices).
 
-## What we treat as a vulnerability
+Playwright MCP is built on Playwright, so the [reports that we do not consider vulnerabilities in Playwright](https://github.com/microsoft/playwright/blob/main/SECURITY_MODEL.md#what-we-do-not-consider-a-vulnerability) apply to it too. This document lists the reports that are specific to MCP. We close them as "by design" without a fix, and we may still fix a gap as a regular bug. To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
-Only these cases:
-
-- **A web page connects to the server.** A cross-site web page in your browser connects to the HTTP transport of the server or to the relay of the Playwright Extension.
-- The cases in [What we treat as a vulnerability](https://github.com/microsoft/playwright/blob/main/SECURITY_MODEL.md#what-we-treat-as-a-vulnerability) of Playwright.
-
-## What Playwright MCP trusts
-
-A report that only crosses one of the lines below is not a vulnerability. We close it as "by design". We may still fix a gap as a regular bug.
+## What we do not consider a vulnerability
 
 ### The MCP client
 
@@ -59,4 +50,4 @@ As in Playwright, there is no defense against other processes on the same machin
 
 ## Before you report
 
-Show how an attacker gets the result without control of the MCP client, without a change to your configuration, without access to the port of the server, and without a process on your machine. A web page that only puts text in front of the model does not count. Name the case in [What we treat as a vulnerability](#what-we-treat-as-a-vulnerability).
+Show how an attacker gets the result without control of the MCP client, without a change to your configuration, without access to the port of the server, and without a process on your machine. A web page that only puts text in front of the model does not count.
