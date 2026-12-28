@@ -455,6 +455,7 @@ Playwright MCP server supports following arguments. They can be provided in the 
 | --save-session | Whether to save the Playwright MCP session into the output directory. |
 | --secrets <path> | path to a file containing secrets in the dotenv format<br>*env* `PLAYWRIGHT_MCP_SECRETS_FILE` |
 | --shared-browser-context | reuse the same browser context between all connected HTTP clients. |
+| --show-sensitive-headers | show Cookie, Set-Cookie, Authorization and Proxy-Authorization values in error call logs, which are redacted by default. Configured secrets are still redacted.<br>*env* `PLAYWRIGHT_MCP_SHOW_SENSITIVE_HEADERS` |
 | --snapshot-boxes | include each element's bounding box as [box=x,y,width,height] in snapshots. Coordinates are viewport-relative, in CSS pixels. |
 | --snapshot-mode <mode> | when taking snapshots for responses, specifies the mode to use. Can be "full" or "none". Default is "full". |
 | --storage-state <path> | path to the storage state file for isolated sessions.<br>*env* `PLAYWRIGHT_MCP_STORAGE_STATE` |
@@ -750,6 +751,13 @@ npx @playwright/mcp@latest --config path/to/config.json
   redactUrlParams?: string[];
 
   /**
+   * Show Cookie, Set-Cookie, Authorization and Proxy-Authorization values in error call logs.
+   * These values are replaced with `<redacted>` by default. Configured secrets are still redacted.
+   * Like `secrets`, this is a convenience and not a security feature.
+   */
+  showSensitiveHeaders?: boolean;
+
+  /**
    * The directory for automatically named output files, for example a screenshot taken without an
    * explicit file name. Files with an explicit name are resolved against the workspace root instead
    * and are not affected by this option.
@@ -980,7 +988,7 @@ http.createServer(async (req, res) => {
 
 - **browser_close**
   - Title: Close browser
-  - Description: Close the browser and all open tabs.
+  - Description: Close the browser. In extension mode, disconnect from the browser; session tabs stay open unless --close-tabs-on-disconnect is set.
   - Parameters: None
   - Read-only: **false**
 
