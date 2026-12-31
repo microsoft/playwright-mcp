@@ -29,6 +29,8 @@ RUN --mount=type=cache,target=/root/.npm,sharing=locked,id=npm-cache \
     --mount=type=bind,source=package-lock.json,target=package-lock.json \
     --mount=type=secret,id=npmrc,target=/root/.npmrc,required=false \
   test -n "${NODE_VERSION}" || { echo "ERROR: pass --build-arg NODE_VERSION=\$(cat NODE_VERSION), or use utils/docker/build.sh" >&2; exit 1; } && \
+  printf '%s' "${NODE_VERSION}" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "ERROR: invalid NODE_VERSION '${NODE_VERSION}'" >&2; exit 1; } && \
+  printf '%s' "${UBUNTU_MIRROR_PREFIX}" | grep -Eq '^[a-zA-Z0-9.-]*$' || { echo "ERROR: invalid UBUNTU_MIRROR_PREFIX '${UBUNTU_MIRROR_PREFIX}'" >&2; exit 1; } && \
   # apt is pointed at the mirror only for the duration of the install, so the published
   # image keeps the default archive hosts.
   sed -i "s|http://archive.ubuntu.com|http://${UBUNTU_MIRROR_PREFIX}archive.ubuntu.com|g; s|http://ports.ubuntu.com|http://${UBUNTU_MIRROR_PREFIX}ports.ubuntu.com|g" /etc/apt/sources.list.d/ubuntu.sources && \
@@ -39,7 +41,7 @@ RUN --mount=type=cache,target=/root/.npm,sharing=locked,id=npm-cache \
   apt-get install -y --no-install-recommends curl ca-certificates && \
   NODE_ARCHIVE="node-v${NODE_VERSION}-linux-$(dpkg --print-architecture | sed 's/amd64/x64/').tar.gz" && \
   curl -fsSL -o "/tmp/${NODE_ARCHIVE}" "https://nodejs.org/dist/v${NODE_VERSION}/${NODE_ARCHIVE}" && \
-  curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/SHASUMS256.txt" | grep " ${NODE_ARCHIVE}\$" | (cd /tmp && sha256sum -c -) && \
+  curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/SHASUMS256.txt" | awk -v f="${NODE_ARCHIVE}" '$2 == f' | (cd /tmp && sha256sum -c -) && \
   tar -xzf "/tmp/${NODE_ARCHIVE}" -C /usr/local --strip-components=1 --no-same-owner --exclude='*.md' --exclude=LICENSE && \
   rm "/tmp/${NODE_ARCHIVE}" && \
   # Node.js links against libatomic (since Node.js 25).

@@ -23,6 +23,10 @@ trap "cd $(pwd -P)" EXIT
 cd "$(dirname "$0")/../.."
 
 NODE_VERSION=$(cat NODE_VERSION)
+if [[ ! "${NODE_VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "ERROR: invalid NODE_VERSION '${NODE_VERSION}'" >&2
+  exit 1
+fi
 
 PLATFORM=""
 if [[ "$1" == "--arm64" ]]; then
